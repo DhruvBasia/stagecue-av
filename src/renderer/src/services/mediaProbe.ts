@@ -11,6 +11,13 @@ export interface ProbeResult {
   dimensions?: { width: number; height: number };
   thumbnailUrl?: string;
   probeError?: string;
+  /** The file did not open in time. Not proof it cannot play: a big file on a busy laptop can be slow. */
+  timedOut?: boolean;
+}
+
+export interface ProbeOptions {
+  /** How long to wait for the file to open (default 10 s). */
+  timeoutMs?: number;
 }
 
 const THUMB_WIDTH = 240;
@@ -58,9 +65,9 @@ function drawThumbnail(source: CanvasImageSource, width: number, height: number)
   }
 }
 
-function withTimeout<T>(promise: Promise<T>, onTimeout: () => T): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, onTimeout: () => T, ms: number): Promise<T> {
   return new Promise<T>((resolve) => {
-    const timer = setTimeout(() => resolve(onTimeout()), PROBE_TIMEOUT_MS);
+    const timer = setTimeout(() => resolve(onTimeout()), ms);
     promise
       .then((value) => {
         clearTimeout(timer);
@@ -73,7 +80,7 @@ function withTimeout<T>(promise: Promise<T>, onTimeout: () => T): Promise<T> {
   });
 }
 
-function probeImage(url: string): Promise<ProbeResult> {
+function probeImage(url: string, ms: number): Promise<ProbeResult> {
   const img = new Image();
   img.decoding = 'async';
   img.crossOrigin = 'anonymous';
@@ -91,7 +98,7 @@ function probeImage(url: string): Promise<ProbeResult> {
     img.onerror = () => resolve({ probeError: 'Image could not be decoded' });
   });
   img.src = url;
-  return withTimeout(work, () => ({ probeError: 'Timed out reading image' })).finally(() => {
+  return withTimeout(work, () => ({ probeError: 'Timed out reading image', timedOut: true }), ms).finally(() => {
     img.onload = null;
     img.onerror = null;
     img.removeAttribute('src');
@@ -107,7 +114,7 @@ function releaseMedia(el: HTMLMediaElement): void {
   el.load();
 }
 
-function probeVideo(url: string): Promise<ProbeResult> {
+function probeVideo(url: string, ms: number): Promise<ProbeResult> {
   const video = document.createElement('video');
   video.crossOrigin = 'anonymous';
   video.muted = true;
@@ -142,10 +149,10 @@ function probeVideo(url: string): Promise<ProbeResult> {
     };
   });
   video.src = url;
-  return withTimeout(work, () => ({ probeError: 'Timed out reading video' })).finally(() => releaseMedia(video));
+  return withTimeout(work, () => ({ probeError: 'Timed out reading video', timedOut: true }), ms).finally(() => releaseMedia(video));
 }
 
-function probeAudio(url: string): Promise<ProbeResult> {
+function probeAudio(url: string, ms: number): Promise<ProbeResult> {
   const audio = document.createElement('audio');
   audio.crossOrigin = 'anonymous';
   audio.preload = 'metadata';
@@ -159,7 +166,7 @@ function probeAudio(url: string): Promise<ProbeResult> {
     };
   });
   audio.src = url;
-  return withTimeout(work, () => ({ probeError: 'Timed out reading audio' })).finally(() => releaseMedia(audio));
+  return withTimeout(work, () => ({ probeError: 'Timed out reading audio', timedOut: true }), ms).finally(() => releaseMedia(audio));
 }
 
 function hostOf(url: string): string {
@@ -196,7 +203,8 @@ export function placeholderThumbnail(item: Pick<MediaItem, 'type' | 'name' | 'fi
   return canvas.toDataURL('image/jpeg', 0.8);
 }
 
-export function probeMedia(item: MediaItem): Promise<ProbeResult> {
+export function probeMedia(item: MediaItem, options: ProbeOptions = {}): Promise<ProbeResult> {
+  const ms = options.timeoutMs ?? PROBE_TIMEOUT_MS;
   if (item.type === 'web' || item.type === 'screen') {
     // Nothing to decode; keep a real snapshot if there is one.
     return Promise.resolve(item.thumbnailUrl ? {} : { thumbnailUrl: placeholderThumbnail(item) });
@@ -206,11 +214,11 @@ export function probeMedia(item: MediaItem): Promise<ProbeResult> {
   return runQueued(() => {
     switch (kind) {
       case 'image':
-        return probeImage(item.fileUrl);
+        return probeImage(item.fileUrl, ms);
       case 'video':
-        return probeVideo(item.fileUrl);
+        return probeVideo(item.fileUrl, ms);
       case 'audio':
-        return probeAudio(item.fileUrl);
+        return probeAudio(item.fileUrl, ms);
       default: {
         const exhaustive: never = kind;
         return Promise.resolve({ probeError: `Unknown media type ${String(exhaustive)}` });

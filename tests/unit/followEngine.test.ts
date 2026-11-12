@@ -218,6 +218,30 @@ describe('pre-show check', () => {
     expect(report).toMatchObject({ ready: true, errors: 0, warnings: 0, cuesChecked: 1, mediaChecked: 1 });
   });
 
+  it('calls a file that is only slow to open a warning, not "will not play"', async () => {
+    const report = await runPreshowCheck(
+      ctx({
+        displayStatus: {
+          mode: 'projector',
+          displays: [],
+          stageDisplayId: 2,
+          operatorDisplayId: 1,
+          preferredStageDisplayId: null,
+          reason: 'startup',
+          changedAt: 0
+        },
+        cues: [createCue({ id: 'c1', backdropMediaId: 'poster' }, 1)]
+      }),
+      {
+        findMissingFiles: async () => new Set(),
+        probe: async () => ({ ok: true, slow: true, problem: 'Timed out reading image' }),
+        checkLive: async () => ({ ok: true })
+      }
+    );
+    expect(report).toMatchObject({ ready: true, errors: 0, warnings: 1 });
+    expect(report.issues.map((i) => i.title)).toEqual(['Slow to open: poster.png']);
+  });
+
   it('checks web pages over the internet and windows on this laptop instead of decoding files', async () => {
     const web: MediaItem = {
       id: 'mag',

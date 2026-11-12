@@ -11,6 +11,8 @@ import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
 const LINK_TIMEOUT_MS = 1500;
+/** The check waits longer than the library's quick probe: it must not call a slow file broken. */
+const PRESHOW_PROBE_TIMEOUT_MS = 30_000;
 
 const LEVEL_STYLE: Record<CheckLevel, { icon: JSX.Element; box: string }> = {
   error: { icon: <XOctagon size={15} className="text-av-red" />, box: 'border-av-red/50 bg-av-red/5' },
@@ -52,7 +54,11 @@ export async function runCheckNow(onProgress?: (done: number, total: number, lab
         return missing;
       },
       probe: async (item) => {
-        const result = await probeMedia(item);
+        // A file that is busy playing on stage, or a big one on a busy laptop, can be slow
+        // to open: wait longer and try twice before calling it anything.
+        let result = await probeMedia(item, { timeoutMs: PRESHOW_PROBE_TIMEOUT_MS });
+        if (result.timedOut) result = await probeMedia(item, { timeoutMs: PRESHOW_PROBE_TIMEOUT_MS });
+        if (result.timedOut) return { ok: true, slow: true, problem: result.probeError };
         return { ok: !result.probeError, problem: result.probeError, duration: result.duration, dimensions: result.dimensions };
       },
       checkLive: async (item) => {

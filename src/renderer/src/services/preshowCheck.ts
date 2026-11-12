@@ -34,6 +34,8 @@ export interface PreshowContext {
 export interface MediaProbeOutcome {
   ok: boolean;
   problem?: string;
+  /** Opened, but only after a long wait: worth testing, not a reason to call it broken. */
+  slow?: boolean;
   duration?: number;
   dimensions?: { width: number; height: number };
 }
@@ -232,7 +234,17 @@ export async function runPreshowCheck(ctx: PreshowContext, deps: PreshowDeps): P
     } else {
       deps.onProgress?.(done, used.length, `Decoding ${item.name}`);
       const result = await deps.probe(item);
-      if (!result.ok) {
+      if (result.slow) {
+        issues.push({
+          id: `media-slow-${item.id}`,
+          level: 'warning',
+          category: 'media',
+          title: `Slow to open: ${item.name}`,
+          detail: 'It took too long to open during the check (a big file on a busy laptop). Test it on the projector before its cue.',
+          cueId,
+          mediaId: item.id
+        });
+      } else if (!result.ok) {
         issues.push({
           id: `media-decode-${item.id}`,
           level: 'error',

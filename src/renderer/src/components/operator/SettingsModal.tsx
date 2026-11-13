@@ -330,7 +330,7 @@ function RoleLinks({ role, links }: { role: RemoteRole; links: RemoteLink[] }): 
 export const CREATOR = {
   name: 'Dhruv Basia',
   roles: ['SR USAR', 'Executive Council Member, GGSIPU'],
-  firstShow: 'First used live at Teachers’ Day 2026, GGSIPU',
+  firstShow: 'First used live at Elysian, USAR’s annual technical & cultural fest',
   releases: 'https://github.com/DhruvBasia/stagecue-av-releases/releases/latest'
 } as const;
 

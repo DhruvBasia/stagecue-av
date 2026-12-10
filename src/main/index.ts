@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
+import appIcon from '../../resources/icon.png?asset';
 import {
   app,
   BrowserWindow,
@@ -200,6 +201,7 @@ function createOperatorWindow(manager: DisplayManager): BrowserWindow {
     show: false,
     backgroundColor: '#0d1117',
     title: 'StageCue AV — Operator',
+    icon: appIcon,
     autoHideMenuBar: false,
     webPreferences: {
       preload: preloadPath(),
@@ -257,6 +259,7 @@ function createStageWindow(placement: StagePlacement): BrowserWindow {
     enableLargerThanScreen: true,
     backgroundColor: '#000000',
     title: 'StageCue AV — Stage Output',
+    icon: appIcon,
     webPreferences: {
       preload: preloadPath(),
       sandbox: true,

@@ -28,6 +28,7 @@ import { formatClock, formatTime } from '../../services/utils';
 import { useShowStore } from '../../store/useShowStore';
 import { useStageStore } from '../../store/useStageStore';
 import { useUpdateStore } from '../../store/useUpdateStore';
+import logo from '../../assets/logo-64.png';
 import { Button } from '../common/Button';
 
 const LINK_TIMEOUT_MS = 1500;
@@ -316,9 +317,7 @@ export function HeaderBar(): JSX.Element {
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-av-border bg-av-panel px-3">
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-av-blue/15 text-av-blue">
-          <Projector size={16} />
-        </div>
+        <img src={logo} alt="" className="h-7 w-7" draggable={false} data-testid="app-logo" />
         <div className="leading-tight">
           <div className="text-[13px] font-bold tracking-wide text-av-text">StageCue AV</div>
           <div className="max-w-[220px] truncate text-[11px] text-av-muted" title={showName}>

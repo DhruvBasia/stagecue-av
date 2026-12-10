@@ -55,7 +55,8 @@ Installed apps pick the update up within a few hours (or with Settings → Updat
 
 - PowerShell may block `npm.ps1`, so use `npm.cmd …`.
 - npm 11 install scripts are opt-in. `package.json` has `allowScripts` for electron and esbuild. If Electron is missing, run `npm approve-scripts electron esbuild` then `npm rebuild`.
-- `build.win.signAndEditExecutable: false` avoids the winCodeSign "Cannot create symbolic link" failure without Developer Mode.
+- `build.win.signAndEditExecutable: false` avoids the winCodeSign "Cannot create symbolic link" failure without Developer Mode. It also skips the builder's icon step, so `scripts/after-pack.cjs` writes `build/icon.ico` into the .exe with rcedit.
+- App icon: `build/icon.png` (1024 px master) → `node scripts/make-icon.mjs` → `build/icon.ico`. The window/taskbar icon is `resources/icon.png` (packed via `files`); the header mark is `src/renderer/src/assets/logo-64.png`.
 - PowerPoint import exports through a temp folder because COM `SaveAs` into AppData fails with `E_FAIL` (`src/main/presentationConverter.ts`).
 - In Node scripts, set `process.exitCode` rather than calling `process.exit()` while fetch sockets are open, because Node can abort on Windows.
 - Windows PowerShell 5.1 `Get-Content`/`Set-Content` mangle UTF-8 (→, ·, —). Edit files with the editor tools instead.

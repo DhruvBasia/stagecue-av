@@ -33,9 +33,11 @@
     },
     "files": [
       "out/**/*",
+      "resources/**/*",
       "package.json"
     ],
     "asar": true,
+    "afterPack": "scripts/after-pack.cjs",
     "publish": [
       {
         "provider": "github",
@@ -54,6 +56,7 @@
         }
       ],
       "signAndEditExecutable": false,
+      "icon": "build/icon.ico",
       "artifactName": "StageCue-AV-Setup-${version}.${ext}"
     },
     "nsis": {
@@ -93,6 +96,7 @@
     "pdfjs-dist": "4.10.38",
     "postcss": "^8.4.49",
     "qrcode-generator": "1.4.4",
+    "rcedit": "4.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwindcss": "^3.4.15",

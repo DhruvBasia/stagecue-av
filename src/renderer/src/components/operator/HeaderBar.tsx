@@ -28,6 +28,7 @@ import { formatClock, formatTime } from '../../services/utils';
 import { useShowStore } from '../../store/useShowStore';
 import { useStageStore } from '../../store/useStageStore';
 import { useUpdateStore } from '../../store/useUpdateStore';
+import { CREATOR } from './SettingsModal';
 import { Button } from '../common/Button';
 
 const LINK_TIMEOUT_MS = 1500;
@@ -320,7 +321,13 @@ export function HeaderBar(): JSX.Element {
           <Projector size={16} />
         </div>
         <div className="leading-tight">
-          <div className="text-[13px] font-bold tracking-wide text-av-text">StageCue AV</div>
+          <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+            <span className="text-[13px] font-bold tracking-wide text-av-text">StageCue AV</span>
+            {/* The maker's credit: on the laptop only, never on the projector. */}
+            <span className="text-[10px] text-av-muted" title={`${CREATOR.name} · ${CREATOR.roles.join(' · ')}`} data-testid="made-by">
+              made with <span aria-label="love">❤️</span> by {CREATOR.name}
+            </span>
+          </div>
           <div className="max-w-[220px] truncate text-[11px] text-av-muted" title={showName}>
             {showName}
             {isDirty ? <span className="ml-1 text-av-amber">●</span> : null}

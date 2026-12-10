@@ -285,6 +285,9 @@ test('stage window is a separate, decoupled output with a known display mode', a
     await expect(operator.getByTestId('projector-badge')).toContainText('REHEARSAL MODE');
   }
   await expect(operator.getByTestId('stage-link')).toContainText('STAGE LINK');
+  // The maker's credit is always on the laptop, never on the projector.
+  await expect(operator.getByTestId('made-by')).toHaveText('made with ❤️ by Dhruv Basia');
+  await expect(stage.getByText('Dhruv Basia')).toHaveCount(0);
 });
 
 test('Space takes the highlighted cue onto the stage', async () => {

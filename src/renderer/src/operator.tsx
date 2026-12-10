@@ -5,6 +5,7 @@ import { Button } from './components/common/Button';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { AlertStack } from './components/operator/AlertStack';
 import { AudioMixerDeck } from './components/operator/AudioMixerDeck';
+import { CreditFooter } from './components/operator/CreditFooter';
 import { CrewPanel } from './components/operator/CrewPanel';
 import { CueList } from './components/operator/CueList';
 import { EmergencyPanel } from './components/operator/EmergencyPanel';
@@ -62,6 +63,7 @@ function OperatorApp(): JSX.Element {
           <AudioMixerDeck />
         </aside>
       </main>
+      <CreditFooter />
       <AlertStack />
       <SessionRestoreModal />
       <PreshowCheckModal />

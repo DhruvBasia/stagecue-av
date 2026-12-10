@@ -286,7 +286,7 @@ test('stage window is a separate, decoupled output with a known display mode', a
   }
   await expect(operator.getByTestId('stage-link')).toContainText('STAGE LINK');
   // The maker's credit is always on the laptop, never on the projector.
-  await expect(operator.getByTestId('made-by')).toHaveText('made with ❤️ by Dhruv Basia');
+  await expect(operator.getByTestId('made-by')).toContainText('Made with ❤️ by Dhruv Basia · SR USAR · Executive Council Member, GGSIPU');
   await expect(stage.getByText('Dhruv Basia')).toHaveCount(0);
 });
 
